@@ -1,4 +1,2 @@
-# Bob-generated lab outputs
-modern/
-aurora-bank-ui/
-specs/
+target
+.idea
