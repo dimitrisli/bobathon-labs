@@ -31,8 +31,8 @@ public class TransferService {
             throw new RuntimeException("Amount must be positive.");
         }
 
-        Account from = accountRepository.findOne(fromAccountId);
-        Account to = accountRepository.findOne(toAccountId);
+        Account from = accountRepository.findById(fromAccountId).orElse(null);
+        Account to = accountRepository.findById(toAccountId).orElse(null);
 
         if (from == null || to == null) {
             throw new RuntimeException("Account not found.");

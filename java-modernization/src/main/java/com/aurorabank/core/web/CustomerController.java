@@ -26,7 +26,7 @@ public class CustomerController {
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public Customer getById(@PathVariable Long id) {
-        return customerRepository.findOne(id);
+        return customerRepository.findById(id).orElse(null);
     }
 
     @RequestMapping(method = RequestMethod.POST)

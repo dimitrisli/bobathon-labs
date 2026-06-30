@@ -34,7 +34,7 @@ public class AccountService {
     private static final SimpleDateFormat ACCT_NO_FORMAT = new SimpleDateFormat("yyyyMMddHHmmssSSS");
 
     public Account openAccount(Long customerId, String accountType, String currency) {
-        Customer customer = customerRepository.findOne(customerId);
+        Customer customer = customerRepository.findById(customerId).orElse(null);
         if (customer == null) {
             throw new RuntimeException("Unknown customer: " + customerId);
         }
@@ -52,7 +52,7 @@ public class AccountService {
     }
 
     public Account getById(Long accountId) {
-        return accountRepository.findOne(accountId);
+        return accountRepository.findById(accountId).orElse(null);
     }
 
     public List<Account> getForCustomer(Long customerId) {
@@ -61,7 +61,7 @@ public class AccountService {
 
     // Charges a maintenance fee against an account.
     public void chargeFee(Long accountId, double feeAmount) {
-        Account account = accountRepository.findOne(accountId);
+        Account account = accountRepository.findById(accountId).orElse(null);
         double newBalance = account.getBalance() - feeAmount;
         account.setBalance(newBalance);
         accountRepository.save(account);

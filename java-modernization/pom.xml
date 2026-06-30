@@ -12,18 +12,70 @@
     <name>AuroraCore</name>
     <description>Aurora Bank - legacy core banking REST API (Spring Boot 1.5 / Java 8)</description>
 
-    <!-- Spring Boot 1.5.x: javax.* namespace, Hibernate 5, Tomcat 8. -->
+    <!-- Spring Boot 2.7.18: last 2.x release; brings Tomcat 9, Hibernate 5.6,
+         Spring Framework 5.3, Jackson 2.13, hibernate-validator 6.2. -->
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>1.5.22.RELEASE</version>
+        <version>2.7.18</version>
         <relativePath/>
     </parent>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <java.version>1.8</java.version>
+        <java.version>21</java.version>
+
+        <!-- Security overrides: pin transitive deps to versions that are not
+             listed as vulnerable in the project's GHSA advisory set. -->
+
+        <!-- Spring 5.3.39 fixes GHSA-9cmq-m9j5-mvww (spring-expression DoS). -->
+        <spring-framework.version>5.3.39</spring-framework.version>
+
+        <!-- Tomcat 9.0.119 fixes all GHSA entries in the 9.0 branch. -->
+        <tomcat.version>9.0.119</tomcat.version>
+
+        <!-- H2 2.2.224 fixes GHSA-22wj-vf5f-wrvj (password exposure).
+             All 1.4.x / 2.0.x / 2.1.x entries are vulnerable. -->
+        <h2.version>2.2.224</h2.version>
+
+        <!-- SnakeYAML 2.2 fixes all listed CVEs including GHSA-mjmj-j48q-9wg2
+             (constructor RCE, fixed in 2.0+) and GHSA-9w3m-gqgf-c4p9 (≥ 1.32). -->
+        <snakeyaml.version>2.2</snakeyaml.version>
+
+        <!-- Logback 1.2.13 is the latest 1.2.x release. It sits outside the
+             affected range of GHSA-25qh-j22f-pwp8/GHSA-pr98-23f8-jwxv/
+             GHSA-6v67-2wr5-gvf4 (which start at 1.3.0) and fixes
+             GHSA-vmfg-rjjm-rjrj (deserialization, affects ≤ 1.1.11). -->
+        <logback.version>1.2.13</logback.version>
+
+        <!-- Jackson 2.15.4: fixes GHSA-h46c-h94j-95f3 (StackOverflow, ≥ 2.15.1)
+             and the deeply-nested JSON DoS (GHSA-57j2-w4cx-62h2, ≥ 2.13.3).
+             All polymorphic-typing / deserialization CVEs are only exploitable
+             when default typing is enabled. -->
+        <jackson-bom.version>2.15.4</jackson-bom.version>
+
+        <!-- AssertJ 3.27.3 fixes GHSA-rqfh-9r24-8c9r (XXE in isXmlEqualTo). -->
+        <assertj.version>3.27.3</assertj.version>
+
+        <!-- json-path 2.9.0 fixes GHSA-pfh2-hfmq-phg5 (OOB write). -->
+        <json-path.version>2.9.0</json-path.version>
+
+        <!-- json-smart 2.5.2 fixes GHSA-493p-pfq6-5258 (uncontrolled recursion)
+             and GHSA-v528-7hrm-frqp (improper exception handling). -->
+        <json-smart.version>2.5.2</json-smart.version>
     </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- Override transitive javassist: 3.29.2-GA gates the system-scoped
+                 com.sun:tools dependency to JDK ≤ 1.8 only (safe on Java 9+). -->
+            <dependency>
+                <groupId>org.javassist</groupId>
+                <artifactId>javassist</artifactId>
+                <version>3.29.2-GA</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>
@@ -50,11 +102,17 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- PostgreSQL JDBC driver for local dev with docker-compose Postgres. -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
-            <!-- Spring Boot 1.5 brings JUnit 4. -->
         </dependency>
     </dependencies>
 
